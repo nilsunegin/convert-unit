@@ -1,0 +1,80 @@
+from tkinter import *
+from tkinter import ttk
+
+root=Tk()
+root.title("unit conversion")
+root.geometry("400x200")
+root.resizable(False,False)
+
+#label and combobox
+Label(root,text="base unit",font=('Arial','10','bold'),bg='blue',fg='white').grid(row=0,column=0,padx=20,pady=10,sticky='w')
+
+base_unit_var=StringVar()
+base_unit_combobox=ttk.Combobox(root,width=15,textvariable=base_unit_var)
+
+base_unit_combobox['values']=('select unit','kilometers','miles','minutes','seconds','farenhiet','celsius')
+
+base_unit_combobox.grid(row=0,column=1,padx=20,pady=10,sticky='w')
+base_unit_combobox.current(0)
+
+#entry for input value
+base_value_var=StringVar()
+Entry(root,width=10,textvariable=base_value_var).grid(row=0,column=2,padx=20,pady=10,sticky='w')
+
+#converting unit label and combobox
+Label(root,text="converting_units",font=('Arial','10','bold'),fg='white',bg='blue').grid(row=2,column=0,padx=20,pady=10,sticky='w')
+
+converting_unit_var=StringVar()
+converting_unit_combobox=ttk.Combobox(root,width=15,textvariable='converting_unit_var')
+converting_unit_combobox['values']=[""]
+converting_unit_combobox.grid(row=2,column=1,padx=20,pady=10,sticky='w')
+converting_unit_combobox.current(0)
+
+#update converting unit combobox
+def update_converting_units(event):
+    match base_unit_combobox.get():
+        case 'kilometers':
+            converting_unit_combobox['values']=['miles']
+        case 'miles':
+            converting_unit_combobox['values']=['kilometers']
+        case 'minutes':
+            converting_unit_combobox['values']=['seconds']
+        case 'seconds':
+            converting_unit_combobox['values']=['minutes']
+        case 'farenhiet':
+            converting_unit_combobox['values']=['celsius']
+        case 'celsius':
+            converting_unit_combobox['values']=['farenhiet']
+converting_unit_combobox.current(0)
+base_unit_combobox.bind("<<ComboboxSelected>>",update_converting_units)
+
+#unit conversion
+def convert_units():
+    try:
+        base_value=float(base_value_var.get())
+        match converting_unit_combobox.get():
+            case 'miles':
+                result=base_value/1.6
+            case 'kilometers':
+                result=base_value*1.6
+            case 'seconds':
+                result=base_value*60
+            case 'minutes':
+                result=base_value/60
+            case 'farenhiet':
+                result=(base_value*9.5)+32
+            case 'celsius':
+                result=(base_value-32)*5/9
+        result_value_var.set(f"{result:.2f}")
+    except ValueError:
+        result_value_var.set("invalid input")
+
+#converting button
+Button(root,text='convert',font=('Arial','10','bold'),bg='blue',command=convert_units).grid(row=3,column=1,padx=20,pady=10)
+
+#show convertion unit
+result_value_var=StringVar()
+Entry(root,width=15,textvariable=result_value_var,state='readonly').grid(row=3,column=2,padx=20,pady=10,sticky='w')
+
+
+root.mainloop()
